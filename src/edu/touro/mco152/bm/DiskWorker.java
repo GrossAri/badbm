@@ -1,11 +1,13 @@
 package edu.touro.mco152.bm;
 
+import edu.touro.mco152.bm.dip.ProgressReporter;
+import edu.touro.mco152.bm.dip.SwingProgressReporter;
 import edu.touro.mco152.bm.persist.DiskRun;
 import edu.touro.mco152.bm.persist.EM;
 import edu.touro.mco152.bm.ui.Gui;
 
 import jakarta.persistence.EntityManager;
-import javax.swing.*;
+import javax.swing.SwingWorker;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -41,6 +43,14 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
 
     // Record any success or failure status returned from SwingWorker (might be us or super)
     Boolean lastStatus = null;  // so far unknown
+    private ProgressReporter reporter;
+    public DiskWorker() {
+        this(new SwingProgressReporter());
+    }
+
+    public DiskWorker(ProgressReporter reporter) {
+        this.reporter = reporter;
+    }
 
     @Override
     protected Boolean doInBackground() throws Exception {
@@ -53,8 +63,8 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
           call this doInBackground() method.
          */
         Logger.getLogger(App.class.getName()).log(Level.INFO, "*** New worker thread started ***");
-        msg("Running readTest " + App.readTest + "   writeTest " + App.writeTest);
-        msg("num files: " + App.numOfMarks + ", num blks: " + App.numOfBlocks
+        reporter.showMessage("Running readTest " + App.readTest + "   writeTest " + App.writeTest);
+        reporter.showMessage("num files: " + App.numOfMarks + ", num blks: " + App.numOfBlocks
                 + ", blk size (kb): " + App.blockSizeKb + ", blockSequence: " + App.blockSequence);
 
         /*
@@ -97,7 +107,7 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
             run.setDiskInfo(Util.getDiskInfo(dataDir));
 
             // Tell logger and GUI to display what we know so far about the Run
-            msg("disk info: (" + run.getDiskInfo() + ")");
+            reporter.showMessage("disk info: (" + run.getDiskInfo() + ")");
 
             Gui.chartPanel.getChart().getTitle().setVisible(true);
             Gui.chartPanel.getChart().getTitle().setText(run.getDiskInfo());
@@ -147,6 +157,7 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
                               Report to GUI what percentage level of Entire BM (#Marks * #Blocks) is done.
                              */
                             setProgress((int) percentComplete);
+                            reporter.updateProgress((int) percentComplete);
                         }
                     }
                 } catch (IOException ex) {
@@ -161,7 +172,7 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
                 double sec = (double) elapsedTimeNs / (double) 1000000000;
                 double mbWritten = (double) totalBytesWrittenInMark / (double) MEGABYTE;
                 wMark.setBwMbSec(mbWritten / sec);
-                msg("m:" + m + " write IO is " + wMark.getBwMbSecAsString() + " MB/s     "
+                reporter.showMessage("m:" + m + " write IO is " + wMark.getBwMbSecAsString() + " MB/s     "
                         + "(" + Util.displayString(mbWritten) + "MB written in "
                         + Util.displayString(sec) + " sec)");
                 App.updateMetrics(wMark);
@@ -197,14 +208,10 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
 
         // try renaming all files to clear catch
         if (App.readTest && App.writeTest && !isCancelled()) {
-            JOptionPane.showMessageDialog(Gui.mainFrame,
-                    """
-                            For valid READ measurements please clear the disk cache by
-                            using the included RAMMap.exe or flushmem.exe utilities.
-                            Removable drives can be disconnected and reconnected.
-                            For system drives use the WRITE and READ operations\s
-                            independantly by doing a cold reboot after the WRITE""",
-                    "Clear Disk Cache Now", JOptionPane.PLAIN_MESSAGE);
+            reporter.showMessage("""
+                Clear Disk Cache Now:
+                For valid READ measurements please clear the disk cache before the READ test.
+                """);
         }
 
         // Same as above, just for Read operations instead of Writes.
@@ -216,7 +223,7 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
             run.setTxSize(App.targetTxSizeKb());
             run.setDiskInfo(Util.getDiskInfo(dataDir));
 
-            msg("disk info: (" + run.getDiskInfo() + ")");
+            reporter.showMessage("disk info: (" + run.getDiskInfo() + ")");
 
             Gui.chartPanel.getChart().getTitle().setVisible(true);
             Gui.chartPanel.getChart().getTitle().setText(run.getDiskInfo());
@@ -247,14 +254,14 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
                             unitsComplete = rUnitsComplete + wUnitsComplete;
                             percentComplete = (float) unitsComplete / (float) unitsTotal * 100f;
                             setProgress((int) percentComplete);
+                            reporter.updateProgress((int) percentComplete);
                         }
                     }
                 } catch (FileNotFoundException ex) {
                     Logger.getLogger(App.class.getName()).log(Level.SEVERE, null, ex);
                     String emsg = "May not have done Write Benchmarks, so no data available to read." +
                             ex.getMessage();
-                    JOptionPane.showMessageDialog(Gui.mainFrame, emsg, "Unable to READ", JOptionPane.ERROR_MESSAGE);
-                    msg(emsg);
+                    reporter.showMessage("ERROR: " + emsg);
                     return false;
                 }
                 long endTime = System.nanoTime();
@@ -262,7 +269,7 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
                 double sec = (double) elapsedTimeNs / (double) 1000000000;
                 double mbRead = (double) totalBytesReadInMark / (double) MEGABYTE;
                 rMark.setBwMbSec(mbRead / sec);
-                msg("m:" + m + " READ IO is " + rMark.getBwMbSec() + " MB/s    "
+                reporter.showMessage("m:" + m + " READ IO is " + rMark.getBwMbSec() + " MB/s    "
                         + "(MBread " + mbRead + " in " + sec + " sec)");
                 App.updateMetrics(rMark);
                 publish(rMark);
