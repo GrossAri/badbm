@@ -1,4 +1,35 @@
-﻿**jDiskMark** is a disk io benchmarking utility written in java, kindly made public by jamesmarkchan in https://sourceforge.net/projects/jdiskmark/  and protected under BSD License and Apache License V2.0.  See that repository for more detailed readme about functionality
+# Disk Benchmark Refactor (DIP)
+
+Refactored a legacy Java disk benchmarking application (BadBM) to apply the Dependency Inversion Principle (DIP), enabling execution independent of the Swing UI.
+
+## Key Changes
+- Introduced `ProgressReporter` interface to decouple UI from core logic
+- Implemented:
+  - `SwingProgressReporter` (GUI-based)
+  - `TestProgressReporter` (headless execution)
+- Removed direct Swing dependencies (`JOptionPane`, UI calls)
+- Enabled non-UI execution via JUnit testing
+
+## Technologies
+- Java
+- Swing (decoupled)
+- JUnit
+- File I/O
+- Derby (persistence)
+
+## Before vs After
+- Before: DiskWorker tightly coupled to Swing UI
+- After: Runs headless via abstraction layer and testable without UI
+
+## How to Run
+- Run `App.java` for GUI version
+- Run `DiskWorkerDIPTest` for non-Swing execution
+
+---
+
+## Original Project Description
+ 
+ **jDiskMark** is a disk io benchmarking utility written in java, kindly made public by jamesmarkchan in https://sourceforge.net/projects/jdiskmark/  and protected under BSD License and Apache License V2.0.  See that repository for more detailed readme about functionality
 
 This repo is for use by a Computer Methodology class, the changes may be unstable. Use the versions at https://sourceforge.net/projects/jdiskmark/ for more reliable source.
 
