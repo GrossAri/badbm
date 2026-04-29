@@ -40,7 +40,7 @@ public class DiskMark {
     }
 
     public int getMarkNum() {
-        return markNum;
+        return markNum + 1;
     }
 
     public void setMarkNum(int markNum) {
