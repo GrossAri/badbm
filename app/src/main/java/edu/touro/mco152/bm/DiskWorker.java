@@ -2,6 +2,7 @@ package edu.touro.mco152.bm;
 
 import edu.touro.mco152.bm.dip.ProgressReporter;
 import edu.touro.mco152.bm.dip.SwingProgressReporter;
+import edu.touro.mco152.bm.observer.BenchmarkRulesObserver;
 import edu.touro.mco152.bm.persist.DiskRun;
 import edu.touro.mco152.bm.persist.EM;
 import edu.touro.mco152.bm.persist.DiskRunPersistenceObserver;
@@ -90,6 +91,7 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
         SimpleExecutor executor = new SimpleExecutor();
         executor.addObserver(new DiskRunPersistenceObserver());
         executor.addObserver(new Gui.RunPanelObserver());
+        executor.addObserver(new BenchmarkRulesObserver());
 
         if (App.writeTest) {
             executor.addCommand(new WriteCommand(
