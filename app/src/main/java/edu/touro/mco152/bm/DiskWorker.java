@@ -89,6 +89,7 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
 
         SimpleExecutor executor = new SimpleExecutor();
         executor.addObserver(new DiskRunPersistenceObserver());
+        executor.addObserver(new Gui.RunPanelObserver());
 
         if (App.writeTest) {
             executor.addCommand(new WriteCommand(

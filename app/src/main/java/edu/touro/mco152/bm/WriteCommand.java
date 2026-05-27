@@ -158,7 +158,6 @@ public class WriteCommand implements BenchmarkCommand {
             run.setEndTime(new Date());
         }
 
-        Gui.runPanel.addRun(run);
         completedRun = run;
         return true;
     }

@@ -2,6 +2,8 @@ package edu.touro.mco152.bm.ui;
 
 import edu.touro.mco152.bm.App;
 import edu.touro.mco152.bm.DiskMark;
+import edu.touro.mco152.bm.observer.BenchmarkObserver;
+import edu.touro.mco152.bm.persist.DiskRun;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
@@ -30,6 +32,25 @@ public final class Gui {
     public static JFreeChart chart;
     public static JProgressBar progressBar = null;
     public static RunPanel runPanel = null;
+
+    /**
+     * Observer that adds completed benchmark disk runs to the GUI run panel.
+     */
+    public static class RunPanelObserver implements BenchmarkObserver {
+
+        /**
+         * Adds the completed disk run to the GUI run panel when available.
+         *
+         * @param run the completed disk run
+         */
+        @Override
+        public void benchmarkCompleted(DiskRun run) {
+            if (Gui.runPanel != null) {
+                Gui.runPanel.addRun(run);
+            }
+        }
+    }
+
 
     public static ChartPanel createChartPanel() {
 

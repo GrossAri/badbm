@@ -121,7 +121,6 @@ public class ReadCommand implements BenchmarkCommand {
             run.setEndTime(new Date());
         }
 
-        Gui.runPanel.addRun(run);
         completedRun = run;
         return true;
     }
