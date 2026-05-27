@@ -18,6 +18,10 @@ import java.util.logging.Logger;
 import static edu.touro.mco152.bm.App.*;
 import static edu.touro.mco152.bm.DiskMark.MarkType.WRITE;
 
+/**
+ * Command that performs a write benchmark using constructor-supplied run parameters.
+ * This separates write benchmark execution from DiskWorker.
+ */
 public class WriteCommand implements BenchmarkCommand {
 
     private final ProgressReporter reporter;

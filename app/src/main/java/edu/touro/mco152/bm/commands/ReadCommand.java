@@ -18,6 +18,10 @@ import java.util.logging.Logger;
 import static edu.touro.mco152.bm.App.*;
 import static edu.touro.mco152.bm.DiskMark.MarkType.READ;
 
+/**
+ * Command that performs a read benchmark using constructor-supplied run parameters.
+ * This separates read benchmark execution from DiskWorker.
+ */
 public class ReadCommand implements BenchmarkCommand {
 
     private final ProgressReporter reporter;

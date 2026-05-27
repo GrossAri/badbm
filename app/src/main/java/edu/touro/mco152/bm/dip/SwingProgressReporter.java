@@ -3,6 +3,10 @@ package edu.touro.mco152.bm.dip;
 import edu.touro.mco152.bm.ui.Gui;
 import edu.touro.mco152.bm.App;
 
+/**
+ * Swing implementation of ProgressReporter that forwards progress and messages
+ * to the BadBM GUI.
+ */
 public class SwingProgressReporter implements ProgressReporter {
 
     @Override

@@ -1,5 +1,9 @@
 package edu.touro.mco152.bm.dip;
 
+/**
+ * Non-Swing ProgressReporter implementation for tests and command clients.
+ * It records the latest progress value and message.
+ */
 public class TestProgressReporter implements ProgressReporter {
 
     private int progress;
