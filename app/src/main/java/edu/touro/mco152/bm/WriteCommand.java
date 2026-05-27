@@ -32,6 +32,8 @@ public class WriteCommand implements BenchmarkCommand {
     private final int blockSizeKb;
     private final DiskRun.BlockSequence blockSequence;
 
+    private DiskRun completedRun;
+
     public WriteCommand(
             ProgressReporter reporter,
             BenchmarkCallback callback,
@@ -166,7 +168,11 @@ public class WriteCommand implements BenchmarkCommand {
         em.getTransaction().commit();
 
         Gui.runPanel.addRun(run);
-
+        completedRun = run;
         return true;
+    }
+    @Override
+    public DiskRun getCompletedRun() {
+        return completedRun;
     }
 }

@@ -31,6 +31,8 @@ public class ReadCommand implements BenchmarkCommand {
     private final int blockSizeKb;
     private final DiskRun.BlockSequence blockSequence;
 
+    private DiskRun completedRun;
+
     public ReadCommand(ProgressReporter reporter, BenchmarkCallback callback,
                        int numOfMarks, int numOfBlocks, int blockSizeKb,
                        DiskRun.BlockSequence blockSequence) {
@@ -127,6 +129,11 @@ public class ReadCommand implements BenchmarkCommand {
         em.getTransaction().commit();
 
         Gui.runPanel.addRun(run);
+        completedRun = run;
         return true;
+    }
+    @Override
+    public DiskRun getCompletedRun() {
+        return completedRun;
     }
 }
