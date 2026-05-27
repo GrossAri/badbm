@@ -124,6 +124,11 @@ public class ReadCommand implements BenchmarkCommand {
         completedRun = run;
         return true;
     }
+    /**
+     * Gets the completed disk run produced by this command.
+     *
+     * @return the completed disk run, or null if this command did not complete successfully
+     */
     @Override
     public DiskRun getCompletedRun() {
         return completedRun;
