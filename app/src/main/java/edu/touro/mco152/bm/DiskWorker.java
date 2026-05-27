@@ -4,6 +4,7 @@ import edu.touro.mco152.bm.dip.ProgressReporter;
 import edu.touro.mco152.bm.dip.SwingProgressReporter;
 import edu.touro.mco152.bm.persist.DiskRun;
 import edu.touro.mco152.bm.persist.EM;
+import edu.touro.mco152.bm.persist.DiskRunPersistenceObserver;
 import edu.touro.mco152.bm.ui.Gui;
 
 import jakarta.persistence.EntityManager;
@@ -20,6 +21,7 @@ import java.util.logging.Logger;
 import static edu.touro.mco152.bm.App.*;
 import static edu.touro.mco152.bm.DiskMark.MarkType.READ;
 import static edu.touro.mco152.bm.DiskMark.MarkType.WRITE;
+
 
 /**
  * Execute disk benchmarking as a Swing-compliant thread (only one of these threads can run at
@@ -86,6 +88,7 @@ public class DiskWorker extends SwingWorker<Boolean, DiskMark> {
         };
 
         SimpleExecutor executor = new SimpleExecutor();
+        executor.addObserver(new DiskRunPersistenceObserver());
 
         if (App.writeTest) {
             executor.addCommand(new WriteCommand(

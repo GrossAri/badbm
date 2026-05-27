@@ -1,12 +1,9 @@
 package edu.touro.mco152.bm;
 
-import edu.touro.mco152.bm.*;
 import edu.touro.mco152.bm.dip.ProgressReporter;
 import edu.touro.mco152.bm.persist.DiskRun;
-import edu.touro.mco152.bm.persist.EM;
 import edu.touro.mco152.bm.ui.Gui;
 
-import jakarta.persistence.EntityManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -160,12 +157,6 @@ public class WriteCommand implements BenchmarkCommand {
             run.setRunAvg(wMark.getCumAvg());
             run.setEndTime(new Date());
         }
-
-        EntityManager em = EM.getEntityManager();
-
-        em.getTransaction().begin();
-        em.persist(run);
-        em.getTransaction().commit();
 
         Gui.runPanel.addRun(run);
         completedRun = run;
