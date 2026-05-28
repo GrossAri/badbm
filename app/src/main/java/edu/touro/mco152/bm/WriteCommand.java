@@ -1,12 +1,9 @@
 package edu.touro.mco152.bm;
 
-import edu.touro.mco152.bm.*;
 import edu.touro.mco152.bm.dip.ProgressReporter;
 import edu.touro.mco152.bm.persist.DiskRun;
-import edu.touro.mco152.bm.persist.EM;
 import edu.touro.mco152.bm.ui.Gui;
 
-import jakarta.persistence.EntityManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -31,6 +28,8 @@ public class WriteCommand implements BenchmarkCommand {
     private final int numOfBlocks;
     private final int blockSizeKb;
     private final DiskRun.BlockSequence blockSequence;
+
+    private DiskRun completedRun;
 
     public WriteCommand(
             ProgressReporter reporter,
@@ -159,14 +158,16 @@ public class WriteCommand implements BenchmarkCommand {
             run.setEndTime(new Date());
         }
 
-        EntityManager em = EM.getEntityManager();
-
-        em.getTransaction().begin();
-        em.persist(run);
-        em.getTransaction().commit();
-
-        Gui.runPanel.addRun(run);
-
+        completedRun = run;
         return true;
+    }
+    /**
+     * Gets the completed disk run produced by this command.
+     *
+     * @return the completed disk run, or null if this command did not complete successfully
+     */
+    @Override
+    public DiskRun getCompletedRun() {
+        return completedRun;
     }
 }
